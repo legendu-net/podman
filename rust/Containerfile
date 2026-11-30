@@ -7,7 +7,7 @@
 FROM quay.io/legendu/base-slim:next
 
 RUN dnf install -y --setopt=install_weak_deps=False \
-        pkgconf-pkg-config openssl-devel cmake gcc gcc-c++ make \
+        pkgconf-pkg-config openssl3-devel cmake gcc gcc-c++ make \
     && /scripts/purge_cache.sh
 
 ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:$PATH

@@ -79,3 +79,7 @@ RUN pip3 install \
         "codespell==${CODESPELL_VERSION}" \
         "ty==${TY_VERSION}" \
     && /scripts/purge_cache.sh
+
+# Paseo CLI
+RUN npm install -g @getpaseo/cli \
+    && /scripts/purge_cache.sh

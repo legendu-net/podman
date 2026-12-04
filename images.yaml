@@ -18,10 +18,12 @@
 # with the other rust-* images.
 - rust-cicd  # FROM python, COPY rust-utils
 - python-nodejs  # FROM python
-- jupyterlab  # FROM python-nodejs
+- coding  # FROM python-nodejs, COPY rust-utils, golang, koalaman/shellcheck, mvdan/shfmt
+- agent  # FROM coding
+- jupyterlab  # FROM coding
 - jupyterhub  # FROM jupyterlab
 - jupyterhub-jdk  # FROM jupyterhub
-- jupyterhub-more  # FROM jupyterhub-jdk, COPY rust-utils, golang, koalaman/shellcheck, mvdan/shfmt
+- jupyterhub-more  # FROM jupyterhub-jdk, COPY rust-utils (evcxr kernel)
 - vscode-server  # FROM jupyterhub-more
 - jupyterhub-ds  # FROM jupyterhub-more
 - codespaces  # FROM jupyterhub-more

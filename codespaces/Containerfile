@@ -4,3 +4,7 @@ FROM quay.io/legendu/jupyterhub-more:next
 RUN useradd --create-home --shell /bin/bash vscode \
     && echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
     && chmod 0440 /etc/sudoers.d/vscode
+
+COPY scripts /scripts
+
+LABEL devcontainer.metadata='[{"remoteUser": "vscode", "postCreateCommand": "/scripts/codespaces-init.sh"}]'

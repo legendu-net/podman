@@ -28,5 +28,5 @@ RUN icon download_github_release -r allen-ball/ganymede -k jar -K asc -o /tmp/ga
     && /scripts/purge_cache.sh
 
 # Paseo CLI
-RUN npm install -g @getpaseo/cli \
+RUN icon paseo -i --prefix /usr/local \
     && /scripts/purge_cache.sh

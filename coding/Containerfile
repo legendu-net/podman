@@ -22,8 +22,7 @@ ENV PATH=/usr/local/go/bin:$PATH
 COPY --from=quay.io/legendu/golang:next /usr/local/go /usr/local/go
 
 # git-bug (built from legendu-net/git-bug fork)
-RUN git clone --depth 1 https://github.com/legendu-net/git-bug.git /tmp/git-bug \
-    && go build -C /tmp/git-bug -ldflags="-s -w" -o /usr/local/bin/git-bug . \
+RUN icon git-bug -i \
     && /scripts/purge_cache.sh
 
 # Lint tools for `lint_repo` (github-rest-api), pinned to match lint/Containerfile

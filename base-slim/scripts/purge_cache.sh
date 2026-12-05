@@ -46,12 +46,16 @@ elif [[ -f ~/.cargo/bin/cargo-cache ]]; then
 fi
 
 # purge Golang caches
-if [[ "$GOPATH" != "" ]] && [[ -d "$GOPATH/pkg/mod/" ]]; then
-    rm -rf "$GOPATH/pkg/mod/*"
+if command -v go &>/dev/null; then
+    go clean -cache -modcache
 fi
-if [[ -d "$HOME/go/pkg/mod/" ]]; then
-    rm -rf "$HOME/go/pkg/mod/"
+if [[ -n "${GOPATH:-}" ]] && [[ -d "$GOPATH/pkg/mod" ]]; then
+    rm -rf "$GOPATH/pkg/mod"
 fi
+if [[ -d "$HOME/go/pkg/mod" ]]; then
+    rm -rf "$HOME/go/pkg/mod"
+fi
+rmdir "$HOME/go/pkg" "$HOME/go" 2>/dev/null || true
 
 rm -rf /tmp/* /var/lib/apt/lists/* /var/tmp/* ~/.config/ ~/.cache/
 

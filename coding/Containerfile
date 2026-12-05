@@ -1,0 +1,52 @@
+FROM quay.io/legendu/python-nodejs:next
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+        fzf \
+        gopass age \
+        gh glab \
+        jq cmake \
+    && /scripts/purge_cache.sh
+
+# Google Workspace CLI
+ARG GOG_VERSION=0.47.1
+RUN icon gog -i --version ${GOG_VERSION} \
+    && /scripts/purge_cache.sh
+
+# Rust toolchain & utilities (without the Jupyter evcxr kernel spec)
+ENV RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+COPY --from=quay.io/legendu/rust-utils:next /usr/local/rustup/ /usr/local/rustup/
+COPY --from=quay.io/legendu/rust-utils:next /usr/local/cargo/bin /usr/local/cargo/bin
+
+# Go toolchain & golangci-lint (copied from golang:next to match lint/Containerfile)
+ENV PATH=/usr/local/go/bin:$PATH
+COPY --from=quay.io/legendu/golang:next /usr/local/go /usr/local/go
+
+# git-bug (built from legendu-net/git-bug fork)
+RUN git clone --depth 1 https://github.com/legendu-net/git-bug.git /tmp/git-bug \
+    && go build -C /tmp/git-bug -ldflags="-s -w" -o /usr/local/bin/git-bug . \
+    && /scripts/purge_cache.sh
+
+# Lint tools for `lint_repo` (github-rest-api), pinned to match lint/Containerfile
+# so local lints do not drift from CI. stylua, lychee, and selene are already
+# included in /usr/local/cargo/bin from rust-utils, and golangci-lint is in
+# /usr/local/go/bin from golang.
+ARG SHELLCHECK_VERSION=0.11.0
+ARG SHFMT_VERSION=3.13.1
+COPY --from=docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} /bin/shellcheck /usr/local/bin/shellcheck
+COPY --from=docker.io/mvdan/shfmt:v${SHFMT_VERSION} /bin/shfmt /usr/local/bin/shfmt
+
+ARG RUFF_VERSION=0.14.10
+ARG TY_VERSION=0.0.14
+ARG MDFORMAT_VERSION=0.7.22
+ARG MDFORMAT_GFM_VERSION=0.4.1
+ARG MDFORMAT_FRONTMATTER_VERSION=2.0.8
+ARG CODESPELL_VERSION=2.4.1
+RUN uv pip install --no-cache --python /opt/venv/bin/python3 \
+        github_rest_api \
+        "ruff==${RUFF_VERSION}" \
+        "ty==${TY_VERSION}" \
+        "mdformat==${MDFORMAT_VERSION}" \
+        "mdformat-gfm==${MDFORMAT_GFM_VERSION}" \
+        "mdformat-frontmatter==${MDFORMAT_FRONTMATTER_VERSION}" \
+        "codespell==${CODESPELL_VERSION}" \
+    && /scripts/purge_cache.sh

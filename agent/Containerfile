@@ -1,0 +1,5 @@
+FROM quay.io/legendu/coding:next
+
+# Paseo CLI
+RUN npm install -g @getpaseo/cli \
+    && /scripts/purge_cache.sh

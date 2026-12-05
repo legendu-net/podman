@@ -15,8 +15,9 @@ RUN curl -fsSL https://deno.land/install.sh | sh -s -- --no-modify-path -y \
     && mv /root/.local/share/jupyter/kernels/deno /usr/local/share/jupyter/kernels/ \
     && /scripts/purge_cache.sh
 
-# Rust Jupyter kernel spec (toolchain & binaries inherited from coding)
+# Rust Jupyter kernel spec & utilities (toolchain inherited from coding)
 COPY --from=quay.io/legendu/rust-utils:next /root/.local/share/jupyter/kernels/rust/ /usr/local/share/jupyter/kernels/rust/
+COPY --from=quay.io/legendu/rust-utils:next /usr/bin/nperf /usr/bin/
 
 # The Ganymede Java kernel
 RUN icon download_github_release -r allen-ball/ganymede -k jar -K asc -o /tmp/ganymede.jar \

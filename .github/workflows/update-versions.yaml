@@ -1,26 +1,27 @@
-name: Update the Version of icon
+name: Update Pinned Tool Versions
 on:
   schedule:
     - cron: '0 6 * * *'
       timezone: 'America/Los_Angeles'
+  workflow_dispatch:
+concurrency:
+  group: update-versions
+  cancel-in-progress: false
 jobs:
-  update-version-icon:
+  update-versions:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: dev
       - name: Install uv
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
-      - name: Update the Version of icon
+      - name: Update Pinned Tool Versions
+        env:
+          GITHUB_TOKEN: ${{ secrets.ACTIONS_TOKEN }}
         run: |
           uvx --from github-rest-api@latest update_version_containerfile \
-            --containerfile base-slim/Containerfile \
-            --repo legendu-net/icon \
-            --pattern 'ICON_VERSION=v?\d+\.\d+\.\d+' \
-            --replace 'ICON_VERSION=v{version}' \
-            --token ${{ secrets.ACTIONS_TOKEN }}
-
-
+            --config versions.yaml

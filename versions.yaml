@@ -1,0 +1,73 @@
+tools:
+  - github: legendu-net/icon
+    arg: ICON_VERSION
+    v_prefix: true
+
+  - go: stable
+    arg: GO_VERSION
+    v_prefix: false
+
+  - github: golangci/golangci-lint
+    arg: GOLANGCI_LINT_VERSION
+    v_prefix: true
+
+  - github: openclaw/gogcli
+    arg: GOG_VERSION
+    v_prefix: false
+
+  - github: koalaman/shellcheck
+    arg: SHELLCHECK_VERSION
+    v_prefix: false
+
+  - github: mvdan/sh
+    arg: SHFMT_VERSION
+    v_prefix: false
+
+  - github: astral-sh/uv
+    arg: UV_VERSION
+    v_prefix: false
+
+  - pypi: ruff
+    arg: RUFF_VERSION
+    v_prefix: false
+
+  - pypi: ty
+    arg: TY_VERSION
+    v_prefix: false
+
+  - pypi: mdformat
+    arg: MDFORMAT_VERSION
+    v_prefix: false
+
+  - pypi: mdformat-gfm
+    arg: MDFORMAT_GFM_VERSION
+    v_prefix: false
+
+  - pypi: mdformat-frontmatter
+    arg: MDFORMAT_FRONTMATTER_VERSION
+    v_prefix: false
+
+  - pypi: codespell
+    arg: CODESPELL_VERSION
+    v_prefix: false
+
+  - github: coder/code-server
+    containerfiles:
+      - vscode-server/Containerfile
+    pattern: '-v ">=4\.99\.0,<\d+\.\d+\.\d+"'
+    next_minor_or_strip_patch: 3
+    replace: '-v ">=4.99.0,<{version}"'
+
+  - github: jupyterhub/jupyterhub
+    containerfiles:
+      - jupyterhub/Containerfile
+    pattern: 'jupyterhub<\d+\.\d+\.0'
+    next_minor_or_strip_patch: 3
+    replace: 'jupyterhub<{version}'
+
+  - github: jupyterlab/jupyterlab
+    containerfiles:
+      - jupyterlab/Containerfile
+    pattern: 'jupyterlab>=4\.0\.0,<\d+\.\d+\.0'
+    next_minor_or_strip_patch: 3
+    replace: 'jupyterlab>=4.0.0,<{version}'

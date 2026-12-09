@@ -39,7 +39,7 @@ ARG TY_VERSION=1.3.0
 ARG MDFORMAT_VERSION=0.7.22
 ARG MDFORMAT_GFM_VERSION=0.4.1
 ARG MDFORMAT_FRONTMATTER_VERSION=2.0.8
-ARG CODESPELL_VERSION=2.4.1
+ARG CODESPELL_VERSION=2.4.3
 RUN uv pip install --no-cache --python /opt/venv/bin/python3 \
         github_rest_api \
         "ruff==${RUFF_VERSION}" \

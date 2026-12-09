@@ -34,7 +34,7 @@ ARG SHFMT_VERSION=3.13.1
 COPY --from=docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} /bin/shellcheck /usr/local/bin/shellcheck
 COPY --from=docker.io/mvdan/shfmt:v${SHFMT_VERSION} /bin/shfmt /usr/local/bin/shfmt
 
-ARG RUFF_VERSION=0.14.10
+ARG RUFF_VERSION=0.17.6
 ARG TY_VERSION=0.0.14
 ARG MDFORMAT_VERSION=0.7.22
 ARG MDFORMAT_GFM_VERSION=0.4.1

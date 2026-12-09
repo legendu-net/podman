@@ -8,9 +8,11 @@ on:
     branches:
       - main
       - dev
+# Push runs supersede each other; schedule/workflow_dispatch full rebuilds use a
+# separate group so incoming pushes never cancel them.
 concurrency:
-  group: build-podman-images
-  cancel-in-progress: true
+  group: build-podman-images-${{ github.event_name == 'push' && 'push' || 'full' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 permissions:
   contents: read
   actions: read

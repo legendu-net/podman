@@ -28,7 +28,7 @@
 # per image, and means lint must build after rust-utils and golang in
 # images.yaml.
 ARG SHFMT_VERSION=3.13.1
-ARG SHELLCHECK_VERSION=0.11.0
+ARG SHELLCHECK_VERSION=0.12.0
 
 FROM docker.io/mvdan/shfmt:v${SHFMT_VERSION} AS shfmt
 FROM docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} AS shellcheck

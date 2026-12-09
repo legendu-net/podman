@@ -29,7 +29,7 @@ RUN icon git-bug -i \
 # so local lints do not drift from CI. stylua, lychee, and selene are already
 # included in /usr/local/cargo/bin from rust-utils, and golangci-lint is in
 # /usr/local/go/bin from golang.
-ARG SHELLCHECK_VERSION=0.11.0
+ARG SHELLCHECK_VERSION=0.12.0
 ARG SHFMT_VERSION=3.13.1
 COPY --from=docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} /bin/shellcheck /usr/local/bin/shellcheck
 COPY --from=docker.io/mvdan/shfmt:v${SHFMT_VERSION} /bin/shfmt /usr/local/bin/shfmt

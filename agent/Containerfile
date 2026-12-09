@@ -1,0 +1,5 @@
+FROM quay.io/legendu/coding:next
+
+# Paseo CLI
+RUN icon paseo -i --prefix /usr/local \
+    && /scripts/purge_cache.sh

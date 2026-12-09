@@ -12,8 +12,8 @@
 # this file only has to install Go itself.
 FROM quay.io/legendu/base-slim:next
 
-ARG GO_VERSION=1.27.1
-ARG GOLANGCI_LINT_VERSION=v2.14.0
+ARG GO_VERSION=1.27.5
+ARG GOLANGCI_LINT_VERSION=v2.15.0
 
 RUN icon golang -i --go-version ${GO_VERSION} --golangci-lint-version ${GOLANGCI_LINT_VERSION} \
     && /scripts/purge_cache.sh

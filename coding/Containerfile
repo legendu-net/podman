@@ -1,0 +1,51 @@
+FROM quay.io/legendu/python-nodejs:next
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+        fzf \
+        gopass age \
+        gh glab \
+        jq cmake \
+    && /scripts/purge_cache.sh
+
+# Google Workspace CLI
+ARG GOG_VERSION=0.48.3
+RUN icon gog -i --version ${GOG_VERSION} \
+    && /scripts/purge_cache.sh
+
+# Rust toolchain & utilities (without the Jupyter evcxr kernel spec)
+ENV RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+COPY --from=quay.io/legendu/rust-utils:next /usr/local/rustup/ /usr/local/rustup/
+COPY --from=quay.io/legendu/rust-utils:next /usr/local/cargo/bin /usr/local/cargo/bin
+
+# Go toolchain & golangci-lint (copied from golang:next to match lint/Containerfile)
+ENV PATH=/usr/local/go/bin:$PATH
+COPY --from=quay.io/legendu/golang:next /usr/local/go /usr/local/go
+
+# git-bug (built from legendu-net/git-bug fork)
+RUN icon git-bug -i \
+    && /scripts/purge_cache.sh
+
+# Lint tools for `lint_repo` (github-rest-api), pinned to match lint/Containerfile
+# so local lints do not drift from CI. stylua, lychee, and selene are already
+# included in /usr/local/cargo/bin from rust-utils, and golangci-lint is in
+# /usr/local/go/bin from golang.
+ARG SHELLCHECK_VERSION=0.12.0
+ARG SHFMT_VERSION=3.15.0
+COPY --from=docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} /bin/shellcheck /usr/local/bin/shellcheck
+COPY --from=docker.io/mvdan/shfmt:v${SHFMT_VERSION} /bin/shfmt /usr/local/bin/shfmt
+
+ARG RUFF_VERSION=0.17.6
+ARG TY_VERSION=1.3.0
+ARG MDFORMAT_VERSION=1.0.0
+ARG MDFORMAT_GFM_VERSION=1.0.0
+ARG MDFORMAT_FRONTMATTER_VERSION=2.2.0
+ARG CODESPELL_VERSION=2.4.3
+RUN uv pip install --no-cache --python /opt/venv/bin/python3 \
+        github_rest_api \
+        "ruff==${RUFF_VERSION}" \
+        "ty==${TY_VERSION}" \
+        "mdformat==${MDFORMAT_VERSION}" \
+        "mdformat-gfm==${MDFORMAT_GFM_VERSION}" \
+        "mdformat-frontmatter==${MDFORMAT_FRONTMATTER_VERSION}" \
+        "codespell==${CODESPELL_VERSION}" \
+    && /scripts/purge_cache.sh

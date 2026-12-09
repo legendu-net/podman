@@ -27,7 +27,7 @@
 # all five). That trades their version pins for one less toolchain/compile
 # per image, and means lint must build after rust-utils and golang in
 # images.yaml.
-ARG SHFMT_VERSION=3.13.1
+ARG SHFMT_VERSION=3.15.0
 ARG SHELLCHECK_VERSION=0.11.0
 
 FROM docker.io/mvdan/shfmt:v${SHFMT_VERSION} AS shfmt

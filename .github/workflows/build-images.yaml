@@ -8,6 +8,12 @@ on:
     branches:
       - main
       - dev
+concurrency:
+  group: build-podman-images
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
 jobs:
   build_podman_images:
     runs-on: ubuntu-latest
@@ -34,6 +40,29 @@ jobs:
       #    uvx --from github-rest-api@latest config_container podman
       - name: Show Podman Images Before Building
         run: podman images
+      - name: Resolve Commit Range
+        id: commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COMMIT1="${{ github.event.before }}"
+          COMMIT2="${{ github.event.after }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            LAST_SUCCESS=$(gh run list \
+              --repo "${{ github.repository }}" \
+              --workflow build-images.yaml \
+              --branch "${{ github.ref_name }}" \
+              --event push \
+              --status success \
+              --limit 1 \
+              --json headSha \
+              --jq '.[0].headSha // empty' || true)
+            if [ -n "$LAST_SUCCESS" ] && [ -n "$COMMIT2" ] && git merge-base --is-ancestor "$LAST_SUCCESS" "$COMMIT2" 2>/dev/null; then
+              COMMIT1="$LAST_SUCCESS"
+            fi
+          fi
+          echo "commit1=$COMMIT1" >> "$GITHUB_OUTPUT"
+          echo "commit2=$COMMIT2" >> "$GITHUB_OUTPUT"
       - name: Build Podman Images
         env:
           QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }}
@@ -43,7 +72,7 @@ jobs:
           uvx --from github-rest-api@latest build_container_images \
             --yaml-image-dirs images.yaml \
             --paths-monitoring images.yaml .github/workflows/build-images.yaml \
-            --commit1 "${{ github.event.before }}" \
-            --commit2 "${{ github.event.after }}"
+            --commit1 "${{ steps.commits.outputs.commit1 }}" \
+            --commit2 "${{ steps.commits.outputs.commit2 }}"
       - name: Show Podman Images After Building
         run: podman images

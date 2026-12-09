@@ -7,7 +7,7 @@ ARG DATA_DIR=/etc/code-server/data
 # Upstream coder/code-server release RPMs are unsigned; Fedora 45+ (RPM 6) enforces
 # signatures by default (%_pkgverify_level=all), so pass --nosignature while keeping digest checks.
 RUN dnf install -y --setopt=install_weak_deps=False valgrind \
-    && icon from_github -r coder/code-server -v ">=4.99.0,<4.118.0" -k amd64.rpm -o /tmp/code.rpm \
+    && icon from_github -r coder/code-server -v ">=4.99.0,<4.149.0" -k amd64.rpm -o /tmp/code.rpm \
     && rpm -i --nosignature /tmp/code.rpm \
     && rm -f /tmp/code.rpm \
     && icon vscode -c --copy --user-dir $DATA_DIR/User/ \

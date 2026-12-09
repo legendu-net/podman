@@ -37,7 +37,7 @@ COPY --from=docker.io/mvdan/shfmt:v${SHFMT_VERSION} /bin/shfmt /usr/local/bin/sh
 ARG RUFF_VERSION=0.14.10
 ARG TY_VERSION=0.0.14
 ARG MDFORMAT_VERSION=0.7.22
-ARG MDFORMAT_GFM_VERSION=0.4.1
+ARG MDFORMAT_GFM_VERSION=1.0.0
 ARG MDFORMAT_FRONTMATTER_VERSION=2.0.8
 ARG CODESPELL_VERSION=2.4.1
 RUN uv pip install --no-cache --python /opt/venv/bin/python3 \

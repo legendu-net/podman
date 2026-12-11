@@ -40,7 +40,7 @@ FROM docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} AS shellcheck
 # lychee/selene in from rust-utils (also Fedora, see below) is exactly as
 # safe as it would be from base:next -- identical glibc either way.
 FROM registry.fedoraproject.org/fedora-minimal:latest
-ARG UV_VERSION=0.13.13
+ARG UV_VERSION=0.13.14
 
 ENV PATH=/usr/local/go/bin:/usr/local/cargo/bin:$PATH \
     RUSTUP_HOME=/usr/local/rustup \

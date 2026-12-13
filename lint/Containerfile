@@ -23,10 +23,9 @@
 # rustfmt, stylua, lychee, selene (Rust binaries built once in this repo's
 # own rust-utils image) and Go/golangci-lint (built once in this repo's own
 # golang image) are copied in from there instead of installed here
-# (rust-cicd does the same for rustfmt; jupyterhub-more does the same for
-# all five). That trades their version pins for one less toolchain/compile
-# per image, and means lint must build after rust-utils and golang in
-# images.yaml.
+# (jupyterhub-more does the same for all five). That trades their version
+# pins for one less toolchain/compile per image, and means lint must build
+# after rust-utils and golang in images.yaml.
 ARG SHFMT_VERSION=3.15.0
 ARG SHELLCHECK_VERSION=0.12.0
 
@@ -102,7 +101,7 @@ RUN uv tool install "ruff==${RUFF_VERSION}" \
     && uv tool install "codespell==${CODESPELL_VERSION}"
 
 # Left unpinned, matching how github-rest-api is installed elsewhere in this
-# repo (jupyterhub-more, jupyterhub-ds, rust-cicd): always the latest release.
+# repo (jupyterhub-more, jupyterhub-ds): always the latest release.
 RUN uv tool install github-rest-api
 
 WORKDIR /workspace

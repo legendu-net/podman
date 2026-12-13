@@ -13,10 +13,6 @@
 - lint  # FROM fedora-minimal, COPY mvdan/shfmt, koalaman/shellcheck, rust-utils, golang
 # - python-portable  # FROM base
 - python  # FROM base
-# rust-cicd is FROM python:next despite the name (it also COPY --from
-# rust-utils, which already depends on rust), so it belongs here rather than
-# with the other rust-* images.
-- rust-cicd  # FROM python, COPY rust-utils
 - python-nodejs  # FROM python
 - coding  # FROM python-nodejs, COPY rust-utils, golang, koalaman/shellcheck, mvdan/shfmt
 - agent  # FROM coding
@@ -24,7 +20,8 @@
 - jupyterhub  # FROM jupyterlab
 - jupyterhub-jdk  # FROM jupyterhub
 - jupyterhub-more  # FROM jupyterhub-jdk, COPY rust-utils (evcxr kernel, nperf)
-- vscode-server  # FROM jupyterhub-more
 - jupyterhub-ds  # FROM jupyterhub-more
 - codespaces  # FROM jupyterhub-more
-- jupyterhub-kotlin  # FROM jupyterhub-jdk
+# vscode-server and jupyterhub-kotlin are intentionally no longer built, and
+# rust-cicd is retired in favor of lint (fmt checks) plus rust/rust-utils
+# (build/test). See git history if needed.

@@ -61,13 +61,6 @@ tools:
     v_prefix: false
     group: python-lint
 
-  - github: coder/code-server
-    containerfiles:
-      - vscode-server/Containerfile
-    pattern: '-v ">=4\.99\.0,<\d+\.\d+\.\d+"'
-    next_minor_or_strip_patch: 3
-    replace: '-v ">=4.99.0,<{version}"'
-
   - github: jupyterhub/jupyterhub
     containerfiles:
       - jupyterhub/Containerfile

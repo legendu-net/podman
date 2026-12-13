@@ -8,7 +8,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
     && /scripts/purge_cache.sh
 
 # Google Workspace CLI
-ARG GOG_VERSION=0.48.3
+ARG GOG_VERSION=0.49.0
 RUN icon gog -i --version ${GOG_VERSION} \
     && /scripts/purge_cache.sh
 

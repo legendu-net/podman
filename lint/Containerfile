@@ -10,10 +10,7 @@
 # else here needs changing once it does ship.
 #
 # shfmt and shellcheck have no PyPI package and no Rust implementation, so
-# they're copied from their own official image, making a version bump a
-# one-line ARG change. Versions are pinned deliberately: a floating tag lets
-# an upstream formatting or lint change turn a previously green branch red
-# without anything here having changed.
+# they're copied from their own official floating-tag images.
 #
 # ruff, ty, mdformat, codespell, and github-rest-api are all plain Python
 # packages, so they're installed the same way instead: `uv tool install`,
@@ -23,15 +20,11 @@
 # rustfmt, stylua, lychee, selene (Rust binaries built once in this repo's
 # own rust-utils image) and Go/golangci-lint (built once in this repo's own
 # golang image) are copied in from there instead of installed here
-# (rust-cicd does the same for rustfmt; jupyterhub-more does the same for
-# all five). That trades their version pins for one less toolchain/compile
+# (coding does the same for all five). That gives one less toolchain/compile
 # per image, and means lint must build after rust-utils and golang in
 # images.yaml.
-ARG SHFMT_VERSION=3.13.1
-ARG SHELLCHECK_VERSION=0.11.0
-
-FROM docker.io/mvdan/shfmt:v${SHFMT_VERSION} AS shfmt
-FROM docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} AS shellcheck
+FROM docker.io/mvdan/shfmt:v3 AS shfmt
+FROM docker.io/koalaman/shellcheck:stable AS shellcheck
 
 # fedora-minimal rather than this repo's usual quay.io/legendu/base:next:
 # lint is a CI-only image with no interactive use, so it has no use for
@@ -40,7 +33,6 @@ FROM docker.io/koalaman/shellcheck:v${SHELLCHECK_VERSION} AS shellcheck
 # lychee/selene in from rust-utils (also Fedora, see below) is exactly as
 # safe as it would be from base:next -- identical glibc either way.
 FROM registry.fedoraproject.org/fedora-minimal:latest
-ARG UV_VERSION=0.9.7
 
 ENV PATH=/usr/local/go/bin:/usr/local/cargo/bin:$PATH \
     RUSTUP_HOME=/usr/local/rustup \
@@ -55,7 +47,7 @@ ENV PATH=/usr/local/go/bin:/usr/local/cargo/bin:$PATH \
 # /scripts/purge_cache.sh here (that's base:next's own script), so caches
 # are cleaned inline instead.
 RUN dnf install -y --setopt=install_weak_deps=False python3 fish tar gzip git \
-    && curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" \
+    && curl -LsSf https://astral.sh/uv/install.sh \
         | env UV_INSTALL_DIR="/usr/local/bin" sh \
     && dnf clean all \
     && rm -rf /var/cache/dnf /tmp/* /var/tmp/*
@@ -88,22 +80,13 @@ ENV HOME=/tmp \
 RUN mkdir -p "$UV_TOOL_DIR" "$UV_CACHE_DIR" \
     && chmod -R 777 "$UV_TOOL_DIR" "$UV_CACHE_DIR" /tmp
 
-ARG RUFF_VERSION=0.14.10
-ARG TY_VERSION=0.0.14
-ARG MDFORMAT_VERSION=0.7.22
-ARG MDFORMAT_GFM_VERSION=0.4.1
-ARG MDFORMAT_FRONTMATTER_VERSION=2.0.8
-ARG CODESPELL_VERSION=2.4.1
-RUN uv tool install "ruff==${RUFF_VERSION}" \
-    && uv tool install "ty==${TY_VERSION}" \
-    && uv tool install "mdformat==${MDFORMAT_VERSION}" \
-        --with "mdformat-gfm==${MDFORMAT_GFM_VERSION}" \
-        --with "mdformat-frontmatter==${MDFORMAT_FRONTMATTER_VERSION}" \
-    && uv tool install "codespell==${CODESPELL_VERSION}"
-
-# Left unpinned, matching how github-rest-api is installed elsewhere in this
-# repo (jupyterhub-more, jupyterhub-ds, rust-cicd): always the latest release.
-RUN uv tool install github-rest-api
+RUN uv tool install ruff \
+    && uv tool install ty \
+    && uv tool install mdformat \
+        --with mdformat-gfm \
+        --with mdformat-frontmatter \
+    && uv tool install codespell \
+    && uv tool install github-rest-api
 
 WORKDIR /workspace
 ENTRYPOINT ["lint_repo"]

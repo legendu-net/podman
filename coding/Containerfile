@@ -1,0 +1,42 @@
+FROM quay.io/legendu/python-nodejs:next
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+        fzf \
+        gopass age \
+        gh glab \
+        jq cmake \
+    && /scripts/purge_cache.sh
+
+# Google Workspace CLI
+RUN icon gog -i \
+    && /scripts/purge_cache.sh
+
+# Rust toolchain & utilities (without the Jupyter evcxr kernel spec)
+ENV RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+COPY --from=quay.io/legendu/rust-utils:next /usr/local/rustup/ /usr/local/rustup/
+COPY --from=quay.io/legendu/rust-utils:next /usr/local/cargo/bin /usr/local/cargo/bin
+
+# Go toolchain & golangci-lint (copied from golang:next to match lint/Containerfile)
+ENV PATH=/usr/local/go/bin:$PATH
+COPY --from=quay.io/legendu/golang:next /usr/local/go /usr/local/go
+
+# git-bug (built from legendu-net/git-bug fork)
+RUN icon git-bug -i \
+    && /scripts/purge_cache.sh
+
+# Lint tools for `lint_repo` (github-rest-api), from the same sources as
+# lint/Containerfile. stylua, lychee, and selene are already included in
+# /usr/local/cargo/bin from rust-utils, and golangci-lint is in
+# /usr/local/go/bin from golang.
+COPY --from=docker.io/koalaman/shellcheck:stable /bin/shellcheck /usr/local/bin/shellcheck
+COPY --from=docker.io/mvdan/shfmt:v3 /bin/shfmt /usr/local/bin/shfmt
+
+RUN uv pip install --no-cache --python /opt/venv/bin/python3 \
+        github_rest_api \
+        ruff \
+        ty \
+        mdformat \
+        mdformat-gfm \
+        mdformat-frontmatter \
+        codespell \
+    && /scripts/purge_cache.sh

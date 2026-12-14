@@ -18,8 +18,6 @@ FROM registry.fedoraproject.org/fedora-minimal:latest
 
 # This is icon's single source of truth: base/Containerfile now
 # COPY --froms the built binary from here instead of installing its own copy.
-ARG ICON_VERSION=v0.54.0
-
 COPY scripts /scripts
 
 # curl, ca-certificates, sh, and coreutils come with fedora-minimal already,
@@ -29,5 +27,5 @@ COPY scripts /scripts
 # system `tar` to unpack the Go toolchain.
 RUN dnf install -y --setopt=install_weak_deps=False git tar gzip \
     && curl -sSL https://raw.githubusercontent.com/legendu-net/icon/main/install_icon.sh \
-        | bash -s -- -v ${ICON_VERSION} \
+        | bash \
     && /scripts/purge_cache.sh

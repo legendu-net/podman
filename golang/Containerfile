@@ -6,33 +6,14 @@
 # drifting on) its own copy. Same pattern as rust-utils for the Rust-based
 # lint tools (stylua/lychee/selene) and rustfmt.
 #
-# To avoid Go / golangci-lint version incompatibility during the window after a
-# new Go minor release, we fetch the latest golangci-lint first and derive the
-# Go version from the toolchain it was built with (`built with goX.Y.Z`), then
-# smoke-test them together before finishing the build.
+# `icon golang -i` (v0.57.0+) automatically matches the installed Go version to
+# the toolchain the latest golangci-lint release was compiled with, avoiding
+# version incompatibility during new Go minor release windows.
 #
 # base-slim (rather than this repo's usual quay.io/legendu/base:next)
 # already has `icon` and the tar/gzip it needs on top of fedora-minimal, so
 # this file only has to install Go itself.
 FROM quay.io/legendu/base-slim:next
 
-RUN bash -euo pipefail -c ' \
-        tmp=$(mktemp -d); \
-        trap "rm -rf \"$tmp\"" EXIT; \
-        curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
-            | sh -s -- -b "$tmp"; \
-        ver=$("$tmp/golangci-lint" version); \
-        [[ $ver =~ built\ with\ go([0-9]+\.[0-9]+\.[0-9]+) ]] \
-            || { echo "cannot parse Go version from golangci-lint: $ver" >&2; exit 1; }; \
-        GO_VERSION="${BASH_REMATCH[1]}"; \
-        [[ $ver =~ has\ version\ ([0-9]+\.[0-9]+\.[0-9]+) ]] \
-            || { echo "cannot parse golangci-lint version: $ver" >&2; exit 1; }; \
-        GOLANGCI_LINT_VERSION="v${BASH_REMATCH[1]}"; \
-        icon golang -i --go-version "$GO_VERSION" --golangci-lint-version "$GOLANGCI_LINT_VERSION"; \
-        mkdir -p "$tmp/smoke"; \
-        cd "$tmp/smoke"; \
-        HOME="$tmp" PATH="/usr/local/go/bin:$PATH" go mod init example.com/smoke; \
-        printf "package main\n\nfunc main() {}\n" > main.go; \
-        HOME="$tmp" PATH="/usr/local/go/bin:$PATH" golangci-lint run \
-    ' \
+RUN icon golang -i \
     && /scripts/purge_cache.sh

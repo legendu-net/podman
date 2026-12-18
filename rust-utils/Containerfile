@@ -13,7 +13,7 @@ RUN RUSTFLAGS="-C strip=symbols" cargo install --locked \
         cargo-cache cargo-edit cargo-criterion \
         gungraun-runner \
         zellij \
-        ripgrep rip2 bat du-dust eza \
+        ripgrep rip2 bat du-dust eza television \
         gitui git-delta git-leave gitql \
         stork-search \
         stylua lychee selene \
